@@ -122,8 +122,12 @@ sequenceDiagram
 The [auth service](../backend/app/services/auth_service.py) issues a token
 with the account ID as its subject and the visitor UUID as a separate claim.
 The [authentication dependency](../backend/app/core/security.py) checks the
-token and loads an active account. A nonempty X-Visitor-Id must match the
-visitor claim. The header alone cannot authenticate a request.
+token and loads an active account. The header alone cannot authenticate a request.
+
+For a nonempty X-Visitor-Id, the backend normalizes the header as a UUID.
+If the JWT contains a isitor_id claim, the header must match that claim.
+If the claim is absent, the header must match the token subject (sub).
+A mismatch returns HTTP 403.
 
 The [paper service](../backend/app/services/paper_service.py) scopes paper
 access to the user. The [vector service](../backend/app/services/vector_service.py)
